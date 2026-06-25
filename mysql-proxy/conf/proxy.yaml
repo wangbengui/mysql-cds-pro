@@ -1,0 +1,25 @@
+proxy:
+  listen: "0.0.0.0:3307"
+  default_schema: "app"
+  log_level: "info"
+
+metadata:
+  jdbc_url: "jdbc:mysql://127.0.0.1:3306/mysql_cds?useSSL=false&serverTimezone=Asia/Shanghai"
+  username: "root"
+  password: "root"
+  refresh_interval_seconds: 10
+
+backend:
+  pools:
+    - name: "node_0"
+      jdbc_url: "jdbc:mysql://127.0.0.1:3306/?useSSL=false&serverTimezone=Asia/Shanghai"
+      username: "root"
+      password: "root"
+      max_pool_size: 32
+      min_idle: 8
+
+sql_policy:
+  allow_broadcast_select: false
+  allow_cross_shard_update: false
+  allow_cross_shard_delete: false
+  allow_cross_shard_transaction: false

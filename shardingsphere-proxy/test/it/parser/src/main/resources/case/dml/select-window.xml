@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Licensed to the Apache Software Foundation (ASF) under one or more
+  ~ contributor license agreements.  See the NOTICE file distributed with
+  ~ this work for additional information regarding copyright ownership.
+  ~ The ASF licenses this file to You under the Apache License, Version 2.0
+  ~ (the "License"); you may not use this file except in compliance with
+  ~ the License.  You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<sql-parser-test-cases>
+    <select sql-case-id="select_window" parameters="1">
+        <projections start-index="7" stop-index="112">
+            <column-projection name="user_id" start-index="7" stop-index="13" />
+            <expression-projection text="ROW_NUMBER() OVER w" start-index="16" stop-index="50" alias="row_number">
+                <expr>
+                    <function start-index="16" stop-index="34" text="ROW_NUMBER() OVER w" function-name="ROW_NUMBER" />
+                </expr>
+            </expression-projection>
+            <expression-projection text="RANK() OVER w" start-index="53" stop-index="75" alias="rank">
+                <expr>
+                    <function start-index="53" stop-index="65" text="RANK() OVER w" function-name="RANK" />
+                </expr>
+            </expression-projection>
+            <expression-projection text="DENSE_RANK() OVER w" start-index="78" stop-index="112" alias="dense_rank">
+                <expr>
+                    <function start-index="78" stop-index="96" text="DENSE_RANK() OVER w" function-name="DENSE_RANK" />
+                </expr>
+            </expression-projection>
+        </projections>
+        <from>
+            <simple-table name="t_order" start-index="119" stop-index="125" />
+        </from>
+        <where start-index="127" stop-index="144">
+            <expr>
+                <binary-operation-expression start-index="133" stop-index="144">
+                    <left>
+                        <column name="order_id" start-index="133" stop-index="140" />
+                    </left>
+                    <operator>=</operator>
+                    <right>
+                        <literal-expression value="1" start-index="144" stop-index="144" />
+                        <parameter-marker-expression parameter-index="0" start-index="144" stop-index="144" />
+                    </right>
+                </binary-operation-expression>
+            </expr>
+        </where>
+        <window start-index="146" stop-index="175">
+            <window-item start-index="153" stop-index="175">
+                <order-by>
+                    <column-item name="user_id" order-direction="ASC" start-index="168" stop-index="174"/>
+                </order-by>
+            </window-item>
+        </window>
+    </select>
+
+    <select sql-case-id="select_window_partition_order_doris">
+        <projections start-index="7" stop-index="51">
+            <expression-projection text="ROW_NUMBER() OVER (PARTITION BY k ORDER BY v)" start-index="7" stop-index="51">
+                <expr>
+                    <function function-name="ROW_NUMBER" start-index="7" stop-index="51" text="ROW_NUMBER() OVER (PARTITION BY k ORDER BY v)">
+                    </function>
+                </expr>
+            </expression-projection>
+        </projections>
+        <from>
+            <simple-table name="t_order" start-index="58" stop-index="64" />
+        </from>
+    </select>
+
+    <select sql-case-id="select_window_lead_lag_doris">
+        <projections start-index="7" stop-index="46">
+            <expression-projection text="LEAD(v) OVER (PARTITION BY k ORDER BY v)" start-index="7" stop-index="46">
+                <expr>
+                    <function function-name="LEAD" text="LEAD(v) OVER (PARTITION BY k ORDER BY v)" start-index="7" stop-index="46">
+                        <parameter>
+                            <column name="v" start-index="12" stop-index="12" />
+                        </parameter>
+                    </function>
+                </expr>
+            </expression-projection>
+        </projections>
+        <from>
+            <simple-table name="t_order" start-index="53" stop-index="59" />
+        </from>
+    </select>
+
+    <select sql-case-id="select_window_first_value_doris">
+        <projections start-index="7" stop-index="53">
+            <expression-projection text="FIRST_VALUE(v) OVER (PARTITION BY k ORDER BY v)" start-index="7" stop-index="53">
+                <expr>
+                    <function function-name="FIRST_VALUE" text="FIRST_VALUE(v) OVER (PARTITION BY k ORDER BY v)" start-index="7" stop-index="53">
+                        <parameter>
+                            <column name="v" start-index="19" stop-index="19" />
+                        </parameter>
+                    </function>
+                </expr>
+            </expression-projection>
+        </projections>
+        <from>
+            <simple-table name="t_order" start-index="60" stop-index="66" />
+        </from>
+    </select>
+
+    <select sql-case-id="select_window_last_value_doris">
+        <projections start-index="7" stop-index="101">
+            <expression-projection text="LAST_VALUE(v) OVER (PARTITION BY k ORDER BY v ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)" start-index="7" stop-index="101">
+                <expr>
+                    <function function-name="LAST_VALUE" text="LAST_VALUE(v) OVER (PARTITION BY k ORDER BY v ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)" start-index="7" stop-index="101">
+                        <parameter>
+                            <column name="v" start-index="18" stop-index="18" />
+                        </parameter>
+                    </function>
+                </expr>
+            </expression-projection>
+        </projections>
+        <from>
+            <simple-table name="t_order" start-index="108" stop-index="114" />
+        </from>
+    </select>
+
+    <select sql-case-id="select_window_frame_doris">
+        <projections start-index="7" stop-index="86">
+            <aggregation-projection type="SUM" expression="SUM(v) OVER (PARTITION BY k ORDER BY v ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING)" start-index="7" stop-index="86">
+                <parameter>
+                    <column name="v" start-index="11" stop-index="11" />
+                </parameter>
+            </aggregation-projection>
+        </projections>
+        <from>
+            <simple-table name="t_order" start-index="93" stop-index="99" />
+        </from>
+    </select>
+
+    <select sql-case-id="select_window_frame_mysql">
+        <projections start-index="7" stop-index="86">
+            <aggregation-projection type="SUM" expression="SUM(v) OVER (PARTITION BY k ORDER BY v ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING)" start-index="7" stop-index="86">
+                <parameter>
+                    <column name="v" start-index="11" stop-index="11" />
+                </parameter>
+            </aggregation-projection>
+        </projections>
+        <from>
+            <simple-table name="t_order" start-index="93" stop-index="99" />
+        </from>
+    </select>
+
+    <select sql-case-id="select_window_ntile_doris">
+        <projections start-index="7" stop-index="33">
+            <expression-projection text="NTILE(4) OVER (ORDER BY id)" start-index="7" stop-index="33">
+                <expr>
+                    <function function-name="NTILE" text="NTILE(4) OVER (ORDER BY id)" start-index="7" stop-index="33">
+                        <parameter>
+                            <literal-expression value="4" start-index="13" stop-index="13" />
+                        </parameter>
+                    </function>
+                </expr>
+            </expression-projection>
+        </projections>
+        <from>
+            <simple-table name="t_order" start-index="40" stop-index="46" />
+        </from>
+    </select>
+</sql-parser-test-cases>
